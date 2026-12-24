@@ -140,12 +140,25 @@ for flag in GPL NONFREE VERSION3; do
     exit 1
   fi
 done
+# zlib is the one external library asked for, and configure only warns when
+# its probe fails: without this, the archive quietly loses PNG.
+if ! grep -qx "#define CONFIG_ZLIB 1" config.h; then
+  echo "zlib was not found; refusing to build without PNG" >&2
+  exit 1
+fi
 
 make -j"$jobs"
 make install
 
 # The .pc files carry the staging prefix and nothing here consumes them.
 rm -rf "$stage/lib/pkgconfig"
+
+# MSYS2's zlib is a DLL the FFmpeg DLLs import, and nothing else copies it.
+if [ "$target" = win-x64 ]; then
+  for dll in /mingw64/bin/libz-*.dll; do
+    if [ -f "$dll" ]; then cp "$dll" "$stage/bin/"; fi
+  done
+fi
 
 cp "$src/LICENSE.md" "$stage/LICENSE.md"
 cp "$src/COPYING.LGPLv2.1" "$stage/COPYING.LGPLv2.1"
