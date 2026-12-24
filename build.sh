@@ -27,7 +27,7 @@ sha256() {
 mkdir -p "$work" "$dist"
 src=$work/ffmpeg-$FFMPEG_VERSION
 if [ ! -f "$src/configure" ]; then
-  tarball=$work/ffmpeg-$FFMPEG_VERSION.tar.xz
+  tarball=${src}.tar.xz
   curl -fsSL --retry 5 --retry-delay 2 -o "$tarball" "$FFMPEG_URL"
   echo "$FFMPEG_SHA256  $tarball" | sha256 -c -
   tar -xJf "$tarball" -C "$work"
@@ -86,6 +86,7 @@ case $target in
       min=-mios-simulator-version-min=$ios_min
     fi
     cc=$(xcrun --sdk "$sdk" -f clang)
+    flags="-arch arm64 $min"
     args=(
       --enable-cross-compile
       --target-os=darwin
@@ -93,17 +94,18 @@ case $target in
       --sysroot="$(xcrun --sdk "$sdk" --show-sdk-path)"
       --enable-videotoolbox
       --install-name-dir=@rpath
-      --extra-cflags="-arch arm64 $min"
-      --extra-ldflags="-arch arm64 $min"
+      --extra-cflags="$flags"
+      --extra-ldflags="$flags"
     )
     ;;
   macos-arm64)
     cc=clang
+    flags="-arch arm64 -mmacosx-version-min=$mac_min"
     args=(
       --enable-videotoolbox
       --install-name-dir=@rpath
-      --extra-cflags="-arch arm64 -mmacosx-version-min=$mac_min"
-      --extra-ldflags="-arch arm64 -mmacosx-version-min=$mac_min"
+      --extra-cflags="$flags"
+      --extra-ldflags="$flags"
     )
     ;;
   linux-x64)
