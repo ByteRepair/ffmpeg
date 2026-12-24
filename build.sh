@@ -121,9 +121,9 @@ esac
 args+=( --cc="$cc" )
 
 cd "$src"
-# Objects from another target cannot be reused; distclean leaves the tree as
-# extracted.
-if [ -f Makefile ]; then
+# A fresh tarball ships Makefile but no ffbuild/config.mak, so distclean fails
+# before the first configure. Objects from another target cannot be reused.
+if [ -f ffbuild/config.mak ]; then
   make distclean >/dev/null
 fi
 cmd=(./configure "${common[@]}" "${args[@]}")
