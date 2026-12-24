@@ -50,6 +50,9 @@ common=(
   --disable-nonfree
   --disable-version3
   --disable-autodetect
+  # --disable-autodetect drops zlib, and PNG's encoder and decoder need it.
+  # zlib is permissive and every target's toolchain carries it.
+  --enable-zlib
   --disable-network
   --disable-avdevice
   --enable-pic
