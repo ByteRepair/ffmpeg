@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds FFmpeg's shared libraries for one target and packs
-# dist/ffmpeg-<target>.tar.gz:
+# Builds FFmpeg's shared libraries for one target (static for the iOS slices)
+# and packs dist/ffmpeg-<target>.tar.gz:
 #
 #   ./build.sh linux-x64
 #
@@ -96,6 +96,10 @@ case $target in
       --install-name-dir=@rpath
       --extra-cflags="$flags"
       --extra-ldflags="$flags"
+      # iOS rejects a framework that nests dylibs in its Frameworks directory,
+      # so the iOS slices are static archives linked into EntoliMedia.framework.
+      --enable-static
+      --disable-shared
     )
     ;;
   macos-arm64)
